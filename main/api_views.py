@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import status
-from rest_framework.authentication import SessionAuthentication
+from rest_framework.authentication import SessionAuthentication, TokenAuthentication
 from rest_framework.decorators import (
     api_view, authentication_classes, permission_classes
 )
@@ -19,7 +19,7 @@ def api_logout(request):
     return Response(status=status.HTTP_204_NO_CONTENT)
 
 @api_view(["GET", "HEAD", "POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsPortfolioOwnerOrReadOnly])
 def project_list(request):
     if request.method in ("GET", "HEAD"):
@@ -73,7 +73,7 @@ def project_star(request, project_id):
     return Response(serializer.data)
 
 @api_view(["GET", "HEAD", "POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([TokenAuthentication, SessionAuthentication])
 @permission_classes([IsPortfolioOwnerOrEditorOrReadOnly])
 def music_list(request):
     if request.method in ("GET", "HEAD"):
@@ -96,7 +96,7 @@ def music_detail(request, music_id):
     Musics.objects.prefetch_related("starred_by"), pk=music_id,
     )
     if request.method in ("GET", "HEAD"):
-        serializer = MusicSerializer(project, context={"request": request})
+        serializer = MusicSerializer(music, context={"request": request})
         return Response(serializer.data)
     if request.method == "DELETE":
         music.delete()
